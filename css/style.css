@@ -1,0 +1,323 @@
+/* ==========================================================================
+   Portfolio Džina Bešić
+   1 Tokens   2 Basis   3 Header   4 Seitenaufbau und Filter   5 Bildstapel
+   6 Beschriftung und Hover   7 Steuerung   8 About   9 Handy
+   ========================================================================== */
+
+
+/* 1 Tokens ----------------------------------------------------------------- */
+
+:root {
+  --bg: #ffffff;
+  --fg: #161414;
+  --muted: #6f6c6b;
+  --accent: #6f6df0;      /* Rahmen der Header-Box, aktive Navigation, Fokus */
+  --hl: #ffe84a;          /* gelber Highlighter beim Hover */
+  --hl-ink: #161414;      /* Schriftfarbe auf dem Highlighter, in beiden Themes dunkel */
+  --ph: #2a2728;          /* Platzhalter, solange ein Bild fehlt */
+  --ph-label: #8b8788;
+
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", "IBM Plex Mono", Menlo, Consolas, "Courier New", monospace;
+  --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+
+  --fs-head: clamp(0.72rem, 0.35rem + 0.62vw, 1.15rem);
+  --fs-label: clamp(0.62rem, 0.5rem + 0.2vw, 0.78rem);
+  --fs-title: clamp(1.3rem, 1rem + 0.8vw, 1.9rem);
+  --fs-sub: clamp(1rem, 0.9rem + 0.35vw, 1.2rem);
+
+  --gutter: clamp(16px, 2.9vw, 46px);
+  --pad-l: max(var(--gutter), env(safe-area-inset-left, 0px));
+  --pad-r: max(var(--gutter), env(safe-area-inset-right, 0px));
+
+  --slide-w: clamp(300px, 40vw, 780px);        /* Breite des linken Bildslots */
+  --slide-h: calc(var(--slide-w) / 1.7);       /* Höhe aller Bilder */
+  --gap: clamp(10px, 1vw, 16px);               /* Abstand zwischen weggeschobenen Bildern */
+  --header-h: 7.5rem;                          /* wird von js/main.js genau gemessen */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121011;
+    --fg: #ecebea;
+    --muted: #a09c9b;
+    --accent: #9d9bff;
+    --ph: #2e2b2c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121011;
+  --fg: #ecebea;
+  --muted: #a09c9b;
+  --accent: #9d9bff;
+  --ph: #2e2b2c;
+  color-scheme: dark;
+}
+
+
+/* 2 Basis ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: var(--fs-head);
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+body::before {                       /* weißer Streifen über der Header-Box, darunter laufen keine Bilder durch */
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: calc(var(--gutter) + env(safe-area-inset-top, 0px));
+  background: var(--bg);
+  z-index: 30;
+}
+a { color: inherit; text-decoration: none; }
+p, h2 { margin: 0; }
+.noscript { padding: 0 var(--pad-l); color: var(--muted); }
+
+
+/* 3 Header ----------------------------------------------------------------- */
+
+.site-head {
+  position: fixed;
+  z-index: 40;
+  top: calc(var(--gutter) + env(safe-area-inset-top, 0px));
+  left: var(--pad-l);
+  width: var(--slide-w);
+  box-sizing: border-box;
+  padding: 0.6em 1.8em 0.7em;
+  background: var(--bg);
+  border: 1px solid var(--accent);
+}
+.site-head .name { font-family: var(--serif); font-size: 1.3em; line-height: 1.2; }
+.site-head .tagline { text-wrap: balance; }
+.site-head nav { display: flex; gap: 2.2em; margin-left: -0.2em; }
+.site-head nav a:hover,
+.site-head nav a:focus-visible,
+.site-head nav a[aria-current] { color: var(--accent); }
+.site-head a:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
+
+
+/* 4 Seitenaufbau und Filter ------------------------------------------------ */
+
+main {
+  padding-top: calc(var(--gutter) + var(--header-h) + clamp(1.5rem, 2.4vw, 2.4rem));
+  padding-bottom: clamp(3rem, 6vw, 6rem);
+}
+.list { display: flex; flex-direction: column; gap: clamp(3rem, 5vw, 5rem); }
+#work, #about { scroll-margin-top: calc(var(--gutter) + var(--header-h) + 1.5rem); }
+
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 2.2em;
+  margin-bottom: clamp(1.2rem, 2vw, 2rem);
+  padding-left: var(--pad-l);
+  padding-right: var(--pad-r);
+  font-size: var(--fs-label);
+}
+.filter button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.filter button:hover,
+.filter button[aria-pressed="true"] { color: var(--accent); }
+.filter button:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
+
+
+/* 5 Bildstapel ------------------------------------------------------------- */
+/* Alle Bilder eines Projekts liegen im linken Slot übereinander. Das Skript
+   js/deck.js verschiebt sie per transform. Die Bühne läuft über die volle
+   Breite und schneidet ab, was rechts aus dem Fenster geschoben wird. */
+
+.stage {
+  position: relative;
+  height: var(--slide-h);
+  overflow: hidden;
+  touch-action: pan-y;               /* senkrechtes Scrollen bleibt beim Browser */
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.stage.dragging { cursor: grabbing; }
+
+/* Fokusrahmen nur um den linken Slot, nicht über die ganze Breite */
+.stage::after {
+  content: "";
+  position: absolute;
+  left: var(--pad-l);
+  top: 0;
+  width: var(--slide-w);
+  height: var(--slide-h);
+  z-index: 50;
+  pointer-events: none;
+}
+.stage:focus-visible { outline: none; }
+.stage:focus-visible::after { outline: 1px solid var(--accent); outline-offset: -1px; }
+
+/* unsichtbares Lineal: liefert dem Skript die Schrittweite (Bildbreite plus Abstand) */
+.ruler {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--slide-w) + var(--gap));
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.slide {
+  position: absolute;
+  top: 0;
+  left: var(--pad-l);
+  margin: 0;
+  will-change: transform;
+}
+.frame {
+  position: relative;
+  box-sizing: border-box;
+  height: var(--slide-h);
+  aspect-ratio: var(--ar, 1.7);      /* --ar setzt js/main.js aus dem echten Bildformat */
+  max-width: var(--slide-w);
+  display: flex;
+  align-items: flex-end;
+  background: var(--ph);
+  box-shadow: 0 0 0 1px var(--bg);
+}
+.frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.frame.is-loaded img { opacity: 1; }
+.frame.is-loaded .ph-label { display: none; }
+.ph-label {
+  padding: 0.75rem;
+  font-size: var(--fs-label);
+  letter-spacing: 0.04em;
+  color: var(--ph-label);
+}
+
+
+/* 6 Beschriftung und Hover ------------------------------------------------- */
+
+.meta { margin-top: 0.9rem; padding-left: var(--pad-l); padding-right: var(--pad-r); }
+.meta-in {
+  box-sizing: border-box;
+  width: min(var(--slide-w), 100%);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.meta-text { min-width: 0; }
+.cat {
+  margin-bottom: 0.55em;
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: var(--fs-title);
+  line-height: 1.12;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+.sub {
+  margin-top: 0.3em;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: var(--fs-sub);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.note { margin-top: 0.7em; font-size: var(--fs-label); color: var(--muted); }
+
+/* Hover: Titel wird kursiv, der gelbe Highlighter läuft von links über das Wort.
+   Gilt beim Hover über den Titel und über die Bilder des Projekts. */
+.title-link {
+  padding: 0 0.14em;
+  margin: 0 -0.14em;
+  background-image: linear-gradient(100deg, transparent 0%, var(--hl) 1.5%, var(--hl) 97%, transparent 100%);
+  background-repeat: no-repeat;
+  background-position: 0 72%;
+  background-size: 0% 78%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.45s cubic-bezier(0.22, 0.8, 0.28, 1), color 0.2s ease;
+}
+.title-link:hover,
+.title-link:focus-visible {
+  font-style: italic;
+  color: var(--hl-ink);
+  background-size: 100% 78%;
+}
+.title-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+/* eigene Regel, damit ältere Browser ohne :has() die Regeln darüber trotzdem anwenden */
+.project:has(.slide:hover) .title-link {
+  font-style: italic;
+  color: var(--hl-ink);
+  background-size: 100% 78%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-link { transition: none; }
+}
+
+
+/* 7 Steuerung -------------------------------------------------------------- */
+
+.controls {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin-top: -0.4rem;
+  font-size: var(--fs-label);
+}
+.count { margin-right: 0.6rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.btn {
+  padding: 0.4rem 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--fs-head);
+  line-height: 1;
+  cursor: pointer;
+}
+.btn:hover { color: var(--accent); }
+.btn:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+
+
+/* 8 About ------------------------------------------------------------------ */
+
+.about { margin-top: clamp(3rem, 6vw, 6rem); padding-left: var(--pad-l); padding-right: var(--pad-r); }
+.about .about-text { max-width: 65ch; }
+
+
+/* 9 Handy ------------------------------------------------------------------ */
+
+@media (max-width: 640px) {
+  /* ein Bild füllt die Breite, 12px Reserve für den rechten Rand */
+  :root { --slide-w: calc(100vw - var(--pad-l) - var(--pad-r) - 12px); }
+}

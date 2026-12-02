@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Džina Bešić</title>
+  <meta name="description" content="Džina Bešić, communication design based in germany">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <span id="home"></span>
+
+  <header class="site-head">
+    <p class="name">Džina Bešić</p>
+    <p class="tagline">communication design based in germany</p>
+    <nav aria-label="Navigation">
+      <a href="#home">{home}</a>
+      <a href="#work">{work}</a>
+      <a href="#about">{about}</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="work" aria-label="Arbeiten">
+      <div class="filter" role="group" aria-label="Filter">
+        <button type="button" data-filter="all" aria-pressed="true">{all}</button>
+        <button type="button" data-filter="editorial" aria-pressed="false">{editorial}</button>
+        <button type="button" data-filter="ki" aria-pressed="false">{ki}</button>
+      </div>
+
+      <!-- Die Projekte werden von js/main.js aus js/projects.js aufgebaut. -->
+      <div class="list" id="project-list">
+        <noscript><p class="noscript">für die projektübersicht wird javascript benötigt.</p></noscript>
+      </div>
+    </section>
+
+    <section id="about" class="about" aria-label="About">
+      <p class="cat">about</p>
+      <p class="about-text">platzhalter für einen kurzen text über dich, deine schwerpunkte und wie man dich erreicht.</p>
+    </section>
+  </main>
+
+  <script src="js/projects.js"></script>
+  <script src="js/deck.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

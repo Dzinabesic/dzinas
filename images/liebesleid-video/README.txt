@@ -1,0 +1,3 @@
+Bilder für "Liebesleid Video" hier ablegen: 01.jpg, 02.jpg, 03.jpg
+Die Dateinamen stehen in js/projects.js, die Endung bleibt klein (.jpg).
+Diese Datei kann nach dem ersten Bild gelöscht werden.
